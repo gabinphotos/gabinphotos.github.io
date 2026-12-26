@@ -2303,7 +2303,7 @@ var qrcode = function() {
 
 const app = document.getElementById('app');
 const DEMO = window.GBK_DEMO || null;
-const ONGLETS = [['apercu', 'Aperçu'], ['contacts', 'Contacts'], ['photos', 'Photos'], ['liens', 'Liens suivis'], ['sante', 'Santé du site'], ['aide', 'Réglages']];
+const ONGLETS = [['apercu', 'Aperçu'], ['contacts', 'Contacts'], ['photos', 'Photos'], ['sante', 'Santé du site'], ['aide', 'Réglages']];
 const PERIODES = [[1, 'Aujourd\u2019hui'], [7, '7 jours'], [30, '30 jours'], [90, '3 mois'], [365, '12 mois']];
 const NOMS_PAGES = { '/': 'Accueil', '/en/': 'Home (EN)', '/competitions/': 'Compétitions', '/series-editoriales/': 'Séries éditoriales', '/travailler-ensemble/': 'Travailler ensemble', '/a-propos/': 'À propos', '/mentions-legales/': 'Mentions légales', '/competitions/tba-5-paris/': 'TBA 5 Paris', '/competitions/tout-a-blocs-2026/': 'Tout à Blocs 2026', '/series-editoriales/antoine-girard/': 'Série Antoine Girard', '/series-editoriales/antoine-girard/extrait/': 'Série Antoine Girard, texte' };
 const CANAUX = { whatsapp: 'WhatsApp', email: 'E-mail', copy: 'Message copié', instagram: 'Instagram', linkedin: 'LinkedIn' };
@@ -2440,7 +2440,6 @@ const carte = (titre, corps, classe = '', aide = '') => `<section class="carte $
 /* ---------- Onglets ---------- */
 function vueApercu(d) {
   const t = d.total, a = d.avant;
-  const taux = x => x.visites ? x.visitesContact / x.visites : 0;
   const points = seriesCompletes(d);
   const jours = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
   const grille = new Map(d.moments.map(m => [((m.j + 6) % 7) + '-' + m.h, m.n])), maxG = Math.max(1, ...d.moments.map(m => m.n));
@@ -2457,14 +2456,14 @@ function vueApercu(d) {
     </div>
     ${carte('Fréquentation', `<div class="legende"><span><i style="background:var(--s1)"></i>Pages vues</span><span><i style="background:var(--s2)"></i>Visiteurs</span></div><div id="g-freq"></div>
       <details><summary>Voir le tableau</summary><div class="defile haut"><table><tr><th>Date</th><th>Visiteurs</th><th>Pages vues</th><th>Contacts</th></tr>${points.map(p => `<tr><td>${esc(p.long)}</td><td>${nb(p.visiteurs)}</td><td>${nb(p.vues)}</td><td>${nb(p.contacts)}</td></tr>`).join('')}</table></div></details>`, 'large')}
-    ${carte('D\u2019où viennent les visiteurs', barres(d.sources, { valeur: l => l.visites, suite: l => `${nb(l.visites)}${l.contacts ? ` <b class="puce">${nb(l.contacts)} contact${l.contacts > 1 ? 's' : ''}</b>` : ''}`, entetes: ['Source', 'Visites'] }))}
+    ${carte('D\u2019où viennent les visiteurs', barres(d.sources, { valeur: l => l.visites, entetes: ['Source', 'Visites'] }))}
     ${carte('Pages les plus vues', barres(d.pages.slice(0, 12), { nom: l => nomPage(l.page), valeur: l => l.vues, suite: l => `${nb(l.vues)} <small>${l.duree ? duree(l.duree) : ''}</small>`, entetes: ['Page', 'Vues · temps moyen'] }))}
     ${carte('Quand viennent-ils ?', chaleur, 'large', 'Heure de Paris. Plus la case est foncée, plus il y a de pages vues : utile pour choisir le moment de vos publications.')}
     ${carte('Pays', barres(d.pays, { nom: l => nomPays(l.nom) }))}
     ${carte('Régions en France', barres(d.regions, { nom: l => l.nom || 'Inconnue' }))}
     ${carte('Appareils', barres(d.appareils) + '<h4>Systèmes</h4>' + barres(d.systemes))}
     ${carte('Navigateurs', barres(d.navigateurs) + '<h4>Langue de l\u2019appareil</h4>' + barres(d.langues, { nom: l => nomLangue(l.nom) }))}
-    <p class="pied">${d.periode.n === 1 ? 'Comparaison avec hier à la même heure.' : 'Comparaison avec la période précédente de même durée.'} Visiteurs : comptés une fois par jour. Taux de contact : ${pct(taux(t), 1)} des visites.
+    <p class="pied">${d.periode.n === 1 ? 'Comparaison avec hier à la même heure.' : 'Comparaison avec la période précédente de même durée.'} Visiteurs : comptés une fois par jour.
       <button class="lien" id="export">Exporter en CSV</button></p>`,
     apres() {
       graphique(document.getElementById('g-freq'), points, [{ cle: 'vues', nom: 'Pages vues', couleur: '--s1' }, { cle: 'visiteurs', nom: 'Visiteurs', couleur: '--s2' }]);
@@ -2485,16 +2484,11 @@ function vueContacts(d) {
     if (PROJETS[x.detail] && ['whatsapp', 'email', 'copy'].includes(x.nom)) projets[x.detail] = (projets[x.detail] || 0) + x.n;
   });
   const lignes = o => Object.entries(o).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n);
-  const etapes = [{ nom: 'Visites', n: t.visites }, { nom: 'Ont ouvert le formulaire', n: d.ouvertures }, { nom: 'Ont cliqué pour vous écrire', n: t.visitesContact }];
   return {
     html: `<div class="tuiles">
       ${tuile('Clics de contact', nb(t.clics), t.clics, d.avant.clics)}
-      ${tuile('Taux de contact', pct(t.visites ? t.visitesContact / t.visites : 0, 1), t.visites ? t.visitesContact / t.visites : 0, d.avant.visites ? d.avant.visitesContact / d.avant.visites : 0)}
-      ${tuile('Visites avec formulaire ouvert', nb(d.ouvertures), d.ouvertures, d.ouverturesAvant)}
     </div>
     ${carte('Clics de contact dans le temps', '<div id="g-contacts"></div>', 'large', 'WhatsApp, e-mail et « Copier le message ». Un clic indique une intention : le site ne sait pas si le message est ensuite envoyé.')}
-    ${carte('De la visite au contact', barres(etapes, { suite: l => `${nb(l.n)} <small>${t.visites ? pct(l.n / t.visites) : ''}</small>` }))}
-    ${carte('Sources qui apportent des contacts', barres(d.sources.filter(s => s.contacts).sort((a, b) => b.contacts - a.contacts), { valeur: l => l.contacts, suite: l => `${nb(l.contacts)} <small>sur ${nb(l.visites)} visites</small>`, vide: 'Aucun contact sur la période.' }))}
     ${carte('Moyen choisi', barres(lignes(canaux), { nom: l => CANAUX[l.k] || l.k, vide: 'Aucun clic sur la période.' }), '', 'Instagram et LinkedIn sont des visites de vos profils, non comptées comme contacts.')}
     ${carte('Type de projet demandé', barres(lignes(projets), { nom: l => PROJETS[l.k], vide: 'Aucune demande par le formulaire.' }))}`,
     apres() { graphique(document.getElementById('g-contacts'), points, [{ cle: 'contacts', nom: 'Contacts', couleur: '--s1' }], 'barres'); }
@@ -2530,36 +2524,6 @@ function telecharger(nom, contenu, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-function vueLiens(d, liens) {
-  const url = l => liens.site + l.page + '?s=' + l.code;
-  return {
-    html: carte('Nouveau lien suivi', `<form id="f-lien" class="ligne-form">
-        <label>Nom<input name="nom" maxlength="60" required placeholder="Bio Instagram, carte de visite, mail clubs de Lyon…"></label>
-        <label>Page d\u2019arrivée<select name="page">${Object.entries(NOMS_PAGES).filter(([p]) => p !== '/mentions-legales/').map(([p, n]) => `<option value="${p}">${esc(n)}</option>`).join('')}</select></label>
-        <button class="principal">Créer</button></form>`, 'large',
-        'Un lien par support, pour savoir ce qui vous amène des visiteurs et des contacts. Créez-en un par campagne et non par personne : la mesure doit rester anonyme.')
-      + carte('Mes liens', liens.liens.length ? `<ul class="liens">${liens.liens.map(l => `<li>
-        <div class="qr" title="Code QR">${qrSvg(url(l))}</div>
-        <div class="infos"><b>${esc(l.nom)}</b><code>${esc(url(l))}</code><span>${nb(l.visites)} visite${l.visites > 1 ? 's' : ''} · ${nb(l.contacts)} contact${l.contacts > 1 ? 's' : ''}</span>
-        <div class="boutons"><button data-copier="${esc(url(l))}">Copier le lien</button><button data-qr="${esc(l.code)}" data-url="${esc(url(l))}">Télécharger le code QR</button><button class="discret" data-suppr="${esc(l.code)}">Supprimer</button></div></div></li>`).join('')}</ul>` : '<p class="vide">Aucun lien pour le moment.</p>', 'large'),
-    apres() {
-      document.getElementById('f-lien').onsubmit = async e => {
-        e.preventDefault();
-        const f = new FormData(e.target);
-        await api('/api/liens', { method: 'POST', body: JSON.stringify({ nom: f.get('nom'), page: f.get('page') }) });
-        charger();
-      };
-      app.querySelectorAll('[data-copier]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copier); b.textContent = 'Lien copié'; } catch { b.textContent = 'Copie impossible'; } });
-      app.querySelectorAll('[data-qr]').forEach(b => b.onclick = () => telecharger(`qr-${b.dataset.qr}.svg`, qrSvg(b.dataset.url), 'image/svg+xml'));
-      app.querySelectorAll('[data-suppr]').forEach(b => b.onclick = async () => {
-        if (b.dataset.sur !== '1') { b.dataset.sur = '1'; b.textContent = 'Confirmer la suppression'; return; }
-        await api('/api/liens?code=' + encodeURIComponent(b.dataset.suppr), { method: 'DELETE' });
-        charger();
-      });
-    }
-  };
-}
-
 function vueSante(d, e) {
   const dispo = x => x.n ? pct(x.dispo, 2) : 'en attente';
   const u = e.dernier;
@@ -2580,7 +2544,7 @@ function vueSante(d, e) {
 function vueAide(d) {
   return {
     html: carte('Ne pas compter vos propres visites', `<p>Ouvrez ce lien une fois sur chacun de vos appareils :</p><p><a href="${esc(d.site)}/?stats=off" target="_blank" rel="noopener">${esc(d.site)}/?stats=off</a></p><p>Pour recommencer à les compter, remplacez <code>off</code> par <code>on</code>.</p>`)
-      + carte('Installer l\u2019application', '<p><b>iPhone ou iPad :</b> dans Safari, Partager puis « Sur l\u2019écran d\u2019accueil ».</p><p><b>Android :</b> dans Chrome, menu puis « Installer l\u2019application » ou « Ajouter à l\u2019écran d\u2019accueil ».</p><p><b>PC :</b> dans Chrome ou Edge, icône d\u2019installation dans la barre d\u2019adresse.</p>')
+      + carte('Installer l\u2019application', '<p><b>Mac :</b> dans Safari, menu Fichier puis « Ajouter au Dock ».</p><p><b>iPhone ou iPad :</b> dans Safari, Partager puis « Sur l\u2019écran d\u2019accueil ».</p><p><b>Android :</b> dans Chrome, menu puis « Installer l\u2019application » ou « Ajouter à l\u2019écran d\u2019accueil ».</p><p><b>PC :</b> dans Chrome ou Edge, icône d\u2019installation dans la barre d\u2019adresse.</p>')
       + carte('Les recherches Google', '<p>Les mots tapés dans Google ne sont transmis à aucun site. L\u2019outil gratuit de Google, Search Console, les fournit : positions, mots recherchés, pages indexées.</p><p><a href="https://search.google.com/search-console" target="_blank" rel="noopener">Ouvrir Search Console</a></p>')
       + carte('Vie privée', '<p>Aucun cookie. L\u2019adresse IP n\u2019est pas enregistrée : elle sert à calculer un identifiant anonyme qui change chaque jour. Les données sont effacées après 25 mois.</p>')
       + carte('Session', '<p><button id="sortir">Se déconnecter</button></p>'),
@@ -2593,7 +2557,7 @@ function exporter(d, points) {
   const l = [];
   const bloc = (titre, entetes, rangs) => { l.push([titre], entetes, ...rangs, []); };
   bloc('Fréquentation', ['Date', 'Visiteurs', 'Pages vues', 'Contacts'], points.map(p => [p.long, p.visiteurs, p.vues, p.contacts]));
-  bloc('Sources', ['Source', 'Visites', 'Contacts'], d.sources.map(s => [s.nom, s.visites, s.contacts]));
+  bloc('Sources', ['Source', 'Visites'], d.sources.map(s => [s.nom, s.visites]));
   bloc('Pages', ['Page', 'Vues', 'Visiteurs', 'Temps moyen (s)'], d.pages.map(p => [p.page, p.vues, p.visiteurs, p.duree]));
   bloc('Photos', ['Photo', 'Affichages', 'Visiteurs'], d.photos.map(p => [p.photo, p.vues, p.visiteurs]));
   telecharger(`audience-${d.periode.de}-au-${d.periode.a}.csv`, '\ufeff' + l.map(r => r.map(cellule).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
@@ -2618,10 +2582,10 @@ async function charger() {
   contenu.classList.add('attente');
   try {
     const d = await api('/api/stats?p=' + periode);
-    const plus = onglet === 'liens' ? await api('/api/liens') : onglet === 'sante' ? await api('/api/etat') : null;
+    const plus = onglet === 'sante' ? await api('/api/etat') : null;
     if (moi !== demande) return;
     donnees = d;
-    const v = { apercu: vueApercu, contacts: vueContacts, photos: vuePhotos, liens: vueLiens, sante: vueSante, aide: vueAide }[onglet](d, plus);
+    const v = { apercu: vueApercu, contacts: vueContacts, photos: vuePhotos, sante: vueSante, aide: vueAide }[onglet](d, plus);
     contenu.innerHTML = v.html;
     v.apres();
   } catch (e) {
