@@ -11,4 +11,9 @@ Disallow: /
 User-agent: *
 Allow: /
 
+# Google Images : seules les photos signees (dossier galerie) et le portrait sont proposes.
+User-agent: Googlebot-Image
+Allow: /photos/gabin-balland-kirchhoffer-photographe.webp
+Disallow: /photos/
+
 Sitemap: https://www.gabinphotos.fr/sitemap.xml
