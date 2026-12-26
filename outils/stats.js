@@ -29,7 +29,7 @@ const envoyer = o => {
 
 let ref = '';
 try { const u = new URL(document.referrer); if (!HOTES.includes(u.hostname)) ref = u.hostname; } catch {}
-envoyer({ t: 'v', id, p: location.pathname, r: ref, c: q.get('s') || q.get('utm_campaign') || '', l: navigator.language || '', m: navigator.maxTouchPoints || 0 });
+envoyer({ t: 'v', id, p: location.pathname, r: ref, l: navigator.language || '', m: navigator.maxTouchPoints || 0 });
 
 // Retire le code du lien suivi de la barre d'adresse, pour qu'il ne soit pas repartagé
 if (q.has('s') || q.has('stats')) {
