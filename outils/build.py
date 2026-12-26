@@ -15,8 +15,8 @@ PARENT={'pictures':'editorial','excerpt':'editorial'}
 # ---------- anciennes adresses du site Google ----------
 OLD={'home':'home','competition-photos':'competitions','competition-photos/tba-5':'tba-5','competition-photos/tab':'tab','editorial-series':'editorial','editorial-series/pictures':'pictures','editorial-series/editorial-text-excerpt':'excerpt','work-with-me':'work','about':'about'}
 # ---------- titres et descriptions pour Google ----------
-M={'home':[["Photographe d'escalade et de sport | "+N,"Photographe sportif basé en France, spécialisé en escalade : compétitions de bloc, séries éditoriales et documentaire, pour les clubs, événements et marques."],
- ["Climbing and sports photographer | "+N,"Sports photographer based in France, specializing in climbing: bouldering competitions, editorial series and documentary work for clubs, events and brands."]],
+M={'home':[["Photographe sportif et escalade à Lyon | "+N,"Photographe sportif basé à Lyon, spécialisé en escalade : compétitions de bloc, séries éditoriales et documentaire, pour les clubs, événements et marques."],
+ ["Climbing and sports photographer in Lyon, France | "+N,"Sports photographer based in Lyon, France, specializing in climbing: bouldering competitions, editorial series and documentary work for clubs, events and brands."]],
 'competitions':[["Photos de compétitions d'escalade | "+N,"Galeries photo de compétitions d'escalade de bloc : TBA 5 à Paris et Tout à Blocs à L'Argentière-la-Bessée, au plus près des athlètes."],
  ["Climbing competition photos | "+N,"Photo galleries from bouldering competitions in France: TBA 5 in Paris and Tout à Blocs in L'Argentière-la-Bessée, up close with the athletes."]],
 'tba-5':[["Team Boulder Arena 2026 à Paris, photos du TBA 5 | "+N,"Les photos de la finale pro du TBA 5 (Team Boulder Arena), compétition d'escalade de bloc, le 14 novembre 2026 à Climbing District, Paris."],
@@ -29,10 +29,10 @@ M={'home':[["Photographe d'escalade et de sport | "+N,"Photographe sportif basé
  ["Antoine Girard, climber: portraits and photos | "+N,"Portraits and training photos of climber Antoine Girard, from episode 2 of the series “A Day in the Life of a Climber”."]],
 'excerpt':[["Antoine Girard : le mot du grimpeur | "+N,"Après 18 ans de grimpe, Antoine Girard raconte ce qui le fait vibrer, ses échecs et son envie de progresser. Extrait de l'épisode 2."],
  ["Antoine Girard: the climber's words | "+N,"After 18 years of climbing, Antoine Girard talks about what drives him, his failures and his will to improve. Excerpt from episode 2."]],
-'work':[["Photographe de compétition d'escalade pour clubs et marques","Suivi de club en Coupe de France, championnat ou open, couverture d'événements et séries éditoriales. Photos triées et retouchées, livrées sous 48 h."],
- ["Climbing competition photographer for clubs and brands","Club coverage at French Cups, championships and opens, event coverage and editorial series. Curated, retouched photos delivered within 48 hours."]],
-'about':[["À propos de "+N+", photographe d'escalade","Photographe sportif spécialisé en escalade : Coupe de France, Tout à Blocs, TBA 5 Paris, open international, contests et séries documentaires."],
- ["About "+N+", climbing photographer","Sports photographer specializing in climbing: French Cup, Tout à Blocs, TBA 5 Paris, International Open, local comps and documentary series."]],
+'work':[["Photographe de compétition d'escalade à Lyon et en France","Suivi de club en Coupe de France, championnat ou open, couverture d'événements et séries éditoriales. Photos triées et retouchées, livrées sous 48 h."],
+ ["Climbing competition photographer in Lyon and across France","Club coverage at French Cups, championships and opens, event coverage and editorial series. Curated, retouched photos delivered within 48 hours."]],
+'about':[["À propos de "+N+", photographe à Lyon","Photographe sportif à Lyon, spécialisé en escalade : Coupe de France, Tout à Blocs, TBA 5 Paris, open international, contests et séries documentaires."],
+ ["About "+N+", photographer in Lyon","Sports photographer in Lyon, specializing in climbing: French Cup, Tout à Blocs, TBA 5 Paris, International Open, local comps and documentary series."]],
 'mentions-legales':[["Mentions légales | "+N,"Éditeur, hébergement, droits sur les photographies et droit à l'image du site de "+N+", photographe sportif."],
  ["Legal notice | "+N,"Publisher, hosting, photo copyright and image rights for the website of "+N+", sports photographer."]]}
 SHARE={'tab':'tab','tba-5':'tba','pictures':'ag','excerpt':'ag','editorial':'ag'}
@@ -73,7 +73,7 @@ def rep(a,b):
 rep('html[data-lang=fr] body [lang=en],html[data-lang=en] body [lang=fr],[hidden]','[hidden]')
 rep('.lang button{background:none;border:0;','.lang a{display:grid;place-items:center;text-decoration:none;');rep('.lang [aria-pressed=true]','.lang [aria-current]');rep('.top .lang button{','.top .lang a{')
 css='@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}'+css
-person={'@type':'Person','@id':O+'/#gabin','name':N,'givenName':'Gabin','familyName':'Balland--Kirchhoffer','url':O+'/','image':O+FILE['photos/portrait.webp'],'email':'mailto:contact.gabinphotos@gmail.com','sameAs':['https://www.instagram.com/gabin_photos','https://www.linkedin.com/in/gabin-balland-kirchhoffer-041149432']}
+person={'@type':'Person','@id':O+'/#gabin','name':N,'givenName':'Gabin','familyName':'Balland--Kirchhoffer','url':O+'/','image':O+FILE['photos/portrait.webp'],'email':'mailto:contact.gabinphotos@gmail.com','address':{'@type':'PostalAddress','addressLocality':'Lyon','addressCountry':'FR'},'workLocation':{'@type':'City','name':'Lyon'},'sameAs':['https://www.instagram.com/gabin_photos','https://www.linkedin.com/in/gabin-balland-kirchhoffer-041149432']}
 def who(L):return{**person,'jobTitle':['Photographe sportif','Sports photographer'][L],'knowsAbout':[['Photographie sportive',"Photographie d'escalade","Escalade de bloc","Compétitions d'escalade"],['Sports photography','Climbing photography','Bouldering','Climbing competitions']][L]}
 esc=lambda t:t.replace('&','&amp;').replace('"','&quot;').replace('<','&lt;')
 def label(k,L):return{'home':['Accueil','Home'],'competitions':['Compétitions','Competitions'],'editorial':['Séries éditoriales','Editorial series'],'pictures':['Antoine Girard']*2,'excerpt':['Le mot du grimpeur',"The climber's words"],'work':['Travailler ensemble','Work with me'],'about':['À propos','About'],'mentions-legales':['Mentions légales','Legal notice']}.get(k) and {'home':['Accueil','Home'],'competitions':['Compétitions','Competitions'],'editorial':['Séries éditoriales','Editorial series'],'pictures':['Antoine Girard']*2,'excerpt':['Le mot du grimpeur',"The climber's words"],'work':['Travailler ensemble','Work with me'],'about':['À propos','About'],'mentions-legales':['Mentions légales','Legal notice']}[k][L] or base.select_one(f'#p-{k} h1').get_text()
