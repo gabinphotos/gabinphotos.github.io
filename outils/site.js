@@ -9,7 +9,7 @@ const old=location.hash.slice(1);if(old!=='home'&&document.body.dataset.page==='
 for(const box of $$('.gal')){const all=[...box.querySelectorAll('button')];
 box.addEventListener('click',e=>{const a=e.target.closest('button');if(!a||!window.PhotoSwipe)return;
 const p=new PhotoSwipe({index:all.indexOf(a),dataSource:all.map(b=>{const i=b.querySelector('img');return{src:i.getAttribute('src'),width:+i.getAttribute('width'),height:+i.getAttribute('height'),alt:i.alt,cap:i.dataset.cap}}),bgOpacity:1,showHideAnimationType:still?'none':'fade',padding:{top:52,bottom:56,left:8,right:8},...(L?{}:{closeTitle:'Fermer',zoomTitle:'Zoom',arrowPrevTitle:'Photo précédente',arrowNextTitle:'Photo suivante',errorMsg:"La photo n'a pas pu s'afficher."})});
-p.on('uiRegister',()=>p.ui.registerElement({name:'cap',className:'pswp__cap',appendTo:'root',onInit:el=>p.on('change',()=>{el.textContent=p.currSlide.data.cap||''})}));p.init()})}
+p.on('uiRegister',()=>p.ui.registerElement({name:'cap',className:'pswp__cap',appendTo:'root',onInit:el=>p.on('change',()=>{el.textContent=p.currSlide.data.cap||''})}));p.on('change',()=>document.dispatchEvent(new CustomEvent('photo-vue',{detail:p.currSlide.data.src})));p.init()})}
 
 // Protection : pas de clic droit, d'appui long ni de glisser-déposer sur les photos
 for(const t of ['contextmenu','dragstart'])document.addEventListener(t,e=>{if(e.target.closest('img,.tile,.next,.row,.hero,.pswp'))e.preventDefault()});

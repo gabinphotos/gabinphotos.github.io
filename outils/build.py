@@ -38,7 +38,7 @@ M={'home':[["Photographe sportif et escalade à Lyon | "+N,"Photographe sportif 
 SHARE={'tab':'tab','tba-5':'tba','pictures':'ag','excerpt':'ag','editorial':'ag'}
 SUFFIX={'tab':[', Tout à Blocs 2026']*2,'tba':[', TBA 5 Paris 2026']*2,'ag':[', Antoine Girard']*2}
 PFX={'tab':'tout-a-blocs-2026','tba':'tba-5-paris-2026','ag':'antoine-girard-escalade','w':'photographe-escalade','portrait':'gabin-balland-kirchhoffer-photographe'}
-CSP="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+CSP="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self' https://gbk-audience.gabinphotos.workers.dev; base-uri 'none'; form-action 'none'"
 # ---------- rendu de la maquette ----------
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--allow-file-access-from-files']);pg=b.new_page(locale='fr-FR');pg.goto('file://'+S+'/index.html');pg.wait_for_timeout(600)
@@ -157,7 +157,7 @@ def page(k,L,extra=None):
     H+=[f'<meta name="author" content="{N}"><meta name="copyright" content="© {N}, {["tous droits réservés","all rights reserved"][L]}"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#0b0a0a">',
     '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">','<link rel="preload" as="font" type="font/woff2" href="/fonts/oswald-latin-500-normal.woff2" crossorigin>']
     if G:H.append('<script defer src="/vendor/photoswipe.umd.min.js"></script>')
-    H.append('<script defer src="/site.js"></script>')
+    H.append('<script defer src="/site.js"></script><script defer src="/stats.js"></script>')
     if ld:H.append('<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':ld},ensure_ascii=False,separators=(',',':')).replace('</','<\\/')+'</script>')
     H.append('<style>'+css+'</style>')
     inner=body.decode_contents(formatter='minimal').strip();inner=re.sub(r'\n\s*\n+','\n',inner).replace('</wbr>','')
@@ -174,6 +174,7 @@ write('/404.html',page('introuvable',0,E404))
 for o,k in OLD.items():
     if '/'+o+'/' in[x for v in R.values() for x in v]:continue
     u=R[k][0];write('/'+o+'/',f'<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><title>{esc(M[k][0][0])}</title><meta http-equiv="refresh" content="0;url={O+u}"><link rel="canonical" href="{O+u}"></head><body><a href="{u}">{esc(M[k][0][0])}</a></body></html>\n')
+shutil.copy(B+'/outils/stats.js',D+'/stats.js')
 js=open(B+'/outils/site.js').read();a='/*ROUTES*/{}';assert a in js;open(D+'/site.js','w').write(js.replace(a,json.dumps(R,separators=(',',':'))))
 x=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
 for k in R:
